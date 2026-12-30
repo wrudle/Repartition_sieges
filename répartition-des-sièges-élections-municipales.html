@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Répartition des sièges — Élections municipales</title>
+  <style>
+    :root {
+      --primary: #1a3a5c;
+      --primary-light: #2d5a8a;
+      --accent: #2563eb;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --info-bg: #eff6ff;
+      --info: #1d4ed8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0 0 4rem;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+
+    header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
+    header p { font-size: 0.9rem; opacity: 0.85; max-width: 700px; margin: 0 auto; }
+
+    main { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.6rem;
+      height: 1.6rem;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.25rem; }
+    .form-group label { font-size: 0.85rem; font-weight: 600; color: var(--text-light); }
+    .form-group .hint { font-size: 0.75rem; color: var(--text-light); font-weight: 400; }
+
+    input[type="number"], input[type="text"], select {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+      border-color: var(--accent);
+    }
+
+    .radio-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: all 0.15s;
+    }
+    .radio-group label:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--info-bg);
+      font-weight: 600;
+    }
+
+    /* Listes candidates */
+    .liste-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 0.75rem;
+      align-items: end;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .liste-row:last-child { border-bottom: none; }
+    .liste-row .form-group label { font-size: 0.75rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+
+    .btn-secondary { background: var(--border); color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-outline:hover { background: var(--info-bg); }
+
+    .btn-danger { background: transparent; color: var(--error); border: 1px solid var(--error); padding: 0.4rem 0.7rem; font-size: 0.8rem; }
+    .btn-danger:hover { background: var(--error-bg); }
+
+    .btn-small { padding: 0.35rem 0.8rem; font-size: 0.8rem; }
+
+    .btn-calculate {
+      width: 100%;
+      padding: 0.9rem;
+      font-size: 1.05rem;
+      margin-top: 0.5rem;
+    }
+
+    .button-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+
+    /* Alertes */
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+      font-size: 0.88rem;
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+    .alert-warning { background: var(--warning-bg); color: var(--warning); border: 1px solid #fde68a; }
+    .alert-error { background: var(--error-bg); color: var(--error); border: 1px solid #fecaca; }
+    .alert-info { background: var(--info-bg); color: var(--info); border: 1px solid #bfdbfe; }
+    .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
+
+    /* Tableaux */
+    .table-wrapper { overflow-x: auto; margin: 0.5rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 0.55rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg); font-weight: 700; color: var(--primary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    td.number, th.number { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.total-row { font-weight: 700; background: var(--bg); }
+    tr.eliminated { opacity: 0.55; }
+    tr.eliminated td { text-decoration: line-through; }
+    tr.eliminated td:last-child { text-decoration: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-prime { background: var(--info-bg); color: var(--info); }
+    .badge-elimine { background: var(--error-bg); color: var(--error); }
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+
+    /* Étapes de calcul */
+    details {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+    summary {
+      padding: 0.75rem 1rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: var(--bg);
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before { content: "▸"; transition: transform 0.15s; display: inline-block; }
+    details[open] summary::before { transform: rotate(90deg); }
+    details[open] summary { border-bottom: 1px solid var(--border); }
+    .details-body { padding: 1rem; font-size: 0.88rem; }
+
+    .calc-step {
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .calc-step:last-child { border-bottom: none; }
+    .calc-step .step-label { font-weight: 600; color: var(--primary); font-size: 0.85rem; }
+    .calc-step .step-detail { color: var(--text-light); font-size: 0.85rem; margin-top: 0.2rem; }
+    .calc-step code {
+      background: var(--bg);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      font-family: "SF Mono", "Cascadia Code", Consolas, monospace;
+    }
+
+    /* Références */
+    .ref-list { list-style: none; }
+    .ref-list li { padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+    .ref-list li:last-child { border-bottom: none; }
+    .ref-list a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+    .ref-list a:hover { text-decoration: underline; }
+    .ref-list .ref-desc { font-size: 0.82rem; color: var(--text-light); margin-top: 0.15rem; }
+
+    .methodology { font-size: 0.88rem; color: var(--text-light); }
+    .methodology h3 { font-size: 0.95rem; color: var(--primary); margin: 1rem 0 0.4rem; }
+    .methodology ol, .methodology ul { padding-left: 1.4rem; margin: 0.4rem 0; }
+    .methodology li { margin-bottom: 0.3rem; }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.78rem;
+      color: var(--text-light);
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    #results-section { display: none; }
+    #results-section.visible { display: block; }
+
+    .bareme-table { font-size: 0.8rem; }
+    .bareme-table th, .bareme-table td { padding: 0.3rem 0.6rem; }
+
+    /* Print */
+    @media print {
+      header { background: none; color: #000; padding: 0 0 1rem; }
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+      details { page-break-inside: avoid; }
+      details .details-body { display: block; }
+      details:not([open]) .details-body { display: block; }
+      summary::before { display: none; }
+      main { padding: 0; }
+      a { color: #000; text-decoration: none; }
+      a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.75em; color: #555; word-break: break-all; }
+    }
+
+    @media (max-width: 640px) {
+      .liste-row { grid-template-columns: 1fr 1fr; }
+      .liste-row .btn-danger { grid-column: 1 / -1; justify-self: end; }
+      header h1 { font-size: 1.2rem; }
+      main { padding: 0.75rem; }
+      .card { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Répartition des sièges — Élections municipales</h1>
+  <p>Calculateur conforme à l'article L262 du Code électoral : prime majoritaire, seuil de 5&nbsp;%, quotient électoral et répartition à la plus forte moyenne. Communes soumises au scrutin de liste (toutes les communes depuis la réforme applicable à mars 2026, hors Paris, Lyon, Marseille).</p>
+</header>
+
+<main>
+
+  <!-- ══════════ PARAMÈTRES ══════════ -->
+  <section class="card">
+    <h2><span class="step-number">1</span> Paramètres du scrutin</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="population">Population de la commune <span class="hint">(optionnel)</span></label>
+        <input type="number" id="population" min="0" placeholder="ex. 1200" oninput="suggererSieges()">
+        <span class="hint" id="bareme-hint">Permet de suggérer le nombre de sièges (art. L2121-2 CGCT)</span>
+      </div>
+      <div class="form-group">
+        <label for="sieges">Sièges à pourvoir</label>
+        <input type="number" id="sieges" min="1" max="69" value="15">
+        <span class="hint">Fixé par l'art. L2121-2 du CGCT selon la population</span>
+      </div>
+      <div class="form-group">
+        <label>Tour de scrutin</label>
+        <div class="radio-group">
+          <label><input type="radio" name="tour" value="1" checked> 1<sup>er</sup> tour</label>
+          <label><input type="radio" name="tour" value="2"> 2<sup>nd</sup> tour</label>
+        </div>
+        <span class="hint">1<sup>er</sup> tour : majorité absolue requise pour la prime. 2<sup>nd</sup> tour : majorité relative.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ LISTES ══════════ -->
+  <section class="card">
+    <h2><span class="step-number">2</span> Listes candidates</h2>
+    <div id="listes-container"></div>
+    <div class="button-row no-print">
+      <button class="btn btn-outline btn-small" onclick="ajouterListe()">+ Ajouter une liste</button>
+    </div>
+  </section>
+
+  <!-- ══════════ DONNÉES COMPLÉMENTAIRES ══════════ -->
+  <section class="card">
+    <h2><span class="step-number">3</span> Données complémentaires <span style="font-weight:400; font-size:0.8rem; color:var(--text-light)">(optionnel, pour le taux de participation)</span></h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="inscrits">Inscrits</label>
+        <input type="number" id="inscrits" min="0" placeholder="ex. 644">
+      </div>
+      <div class="form-group">
+        <label for="votants">Votants</label>
+        <input type="number" id="votants" min="0" placeholder="ex. 412">
+      </div>
+    </div>
+  </section>
+
+  <button class="btn btn-primary btn-calculate no-print" onclick="calculer()">Calculer la répartition des sièges</button>
+
+  <!-- ══════════ RÉSULTATS ══════════ -->
+  <div id="results-section">
+    <section class="card">
+      <h2>Résultats</h2>
+      <div id="alertes-container"></div>
+      <div id="participation-container"></div>
+      <div class="table-wrapper">
+        <table id="resultats-table">
+          <thead>
+            <tr>
+              <th>Liste</th>
+              <th class="number">Voix</th>
+              <th class="number">% exprimés</th>
+              <th>Admise</th>
+              <th class="number">Prime</th>
+              <th class="number">Proportionnelle</th>
+              <th class="number">Total sièges</th>
+            </tr>
+          </thead>
+          <tbody id="resultats-body"></tbody>
+        </table>
+      </div>
+      <div id="controle-container"></div>
+    </section>
+
+    <section class="card">
+      <h2>Détail du calcul</h2>
+      <div id="etapes-container"></div>
+    </section>
+
+    <section class="card no-print">
+      <h2>Export des résultats</h2>
+      <p style="font-size:0.88rem; color:var(--text-light); margin-bottom:0.75rem;">
+        Exportez le résultat dans un format structuré pour archivage, transmission ou réutilisation.
+      </p>
+      <div class="button-row">
+        <button class="btn btn-outline" onclick="exporterJSON()">⬇ Télécharger JSON</button>
+        <button class="btn btn-outline" onclick="exporterCSV()">⬇ Télécharger CSV</button>
+        <button class="btn btn-outline" onclick="copierJSON()">📋 Copier le JSON</button>
+        <button class="btn btn-secondary" onclick="window.print()">🖨 Imprimer / PDF</button>
+      </div>
+      <div id="copy-feedback" style="margin-top:0.5rem; font-size:0.85rem; color:var(--success); display:none;">JSON copié dans le presse-papiers ✓</div>
+    </section>
+  </div>
+
+  <!-- ══════════ RÉFÉRENCES LÉGISLATIVES ══════════ -->
+  <section class="card">
+    <h2>Références législatives officielles</h2>
+    <ul class="ref-list">
+      <li>
+        <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006353609/" target="_blank" rel="noopener">Article L262 du Code électoral — Légifrance</a>
+        <div class="ref-desc">Mode de scrutin pour les communes : prime majoritaire (moitié des sièges à la liste en tête), seuil de 5&nbsp;%, répartition des sièges restants à la représentation proportionnelle suivant la règle de la plus forte moyenne, règles de départage. Version en vigueur depuis le 15 mars 2026 (modifié par la loi n°&nbsp;2025-444 du 21 mai 2025).</div>
+      </li>
+      <li>
+        <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000027433884/" target="_blank" rel="noopener">Article L2121-2 du CGCT — Légifrance</a>
+        <div class="ref-desc">Nombre de membres du conseil municipal fixé selon la population de la commune (de 7 sièges pour moins de 100 habitants à 69 sièges pour 300&nbsp;000 habitants et plus).</div>
+      </li>
+      <li>
+        <a href="https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006180957/" target="_blank" rel="noopener">Articles L2121-1 à L2121-3 du CGCT — Légifrance</a>
+        <div class="ref-desc">Composition du conseil municipal, dont l'article L2121-2-1 (conseil réputé complet dans les petites communes, modifié par la loi n°&nbsp;2025-444 du 21 mai 2025).</div>
+      </li>
+      <li>
+        <a href="https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006070239/" target="_blank" rel="noopener">Code électoral — texte intégral sur Légifrance</a>
+        <div class="ref-desc">Livre I<sup>er</sup>, Titre IV, Chapitre III (articles L260 à L270) : dispositions spéciales aux communes. Section 1 : mode de scrutin (articles L260 à L262).</div>
+      </li>
+      <li>
+        <a href="https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006070633/" target="_blank" rel="noopener">Code général des collectivités territoriales — texte intégral sur Légifrance</a>
+        <div class="ref-desc">Livre I<sup>er</sup>, Titre II, Chapitre I<sup>er</sup> : le conseil municipal (articles L2121-1 à L2121-41).</div>
+      </li>
+      <li>
+        <a href="https://www.enseignementsup-recherche.gouv.fr/sites/default/files/annexe-9-exemple-de-r-partition-des-si-ges-au-scrutin-proportionnel-la-plus-forte-moyenne-30219.pdf" target="_blank" rel="noopener">Exemple officiel de répartition à la plus forte moyenne — Bulletin officiel (PDF)</a>
+        <div class="ref-desc">Annexe 9 du Bulletin officiel n°&nbsp;44 du 23 novembre 2023 : exemple chiffré détaillé du mécanisme du quotient électoral puis de la plus forte moyenne, publié par le ministère de l'Enseignement supérieur et de la Recherche.</div>
+      </li>
+      <li>
+        <a href="https://www.service-public.fr/particuliers/vosdroits/F2728" target="_blank" rel="noopener">Élections municipales — Service-public.fr</a>
+        <div class="ref-desc">Présentation grand public des règles de scrutin, du nombre de conseillers et de la répartition des sièges.</div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ══════════ MÉTHODOLOGIE ══════════ -->
+  <section class="card">
+    <h2>Méthodologie de calcul</h2>
+    <div class="methodology">
+      <p>Cette application applique l'<strong>article L262 du Code électoral</strong> dans sa version en vigueur (depuis le 15 mars 2026). Le calcul se déroule en quatre temps :</p>
+      <h3>1. Prime majoritaire</h3>
+      <ul>
+        <li><strong>1<sup>er</sup> tour</strong> : la liste ayant recueilli la <strong>majorité absolue</strong> des suffrages exprimés (> 50&nbsp;%) reçoit la prime. Si aucune liste n'atteint ce seuil, un second tour est nécessaire.</li>
+        <li><strong>2<sup>nd</sup> tour</strong> : la liste ayant obtenu le <strong>plus de voix</strong> (majorité relative) reçoit la prime.</li>
+        <li>Montant de la prime : <strong>la moitié des sièges à pourvoir</strong>, arrondie à l'entier <strong>supérieur</strong> lorsqu'il y a <strong>plus de 4 sièges</strong>, à l'entier <strong>inférieur</strong> lorsqu'il y en a <strong>moins de 4</strong> (et 2 sièges pour exactement 4 sièges).</li>
+        <li>En cas d'égalité de suffrages entre les listes arrivées en tête, la prime revient à la liste dont les candidats ont la <strong>moyenne d'âge la plus élevée</strong> — arbitrage que l'application signale sans pouvoir le trancher.</li>
+      </ul>
+      <h3>2. Seuil de 5 %</h3>
+      <ul>
+        <li>Les listes ayant obtenu <strong>moins de 5&nbsp;% des suffrages exprimés</strong> ne sont pas admises à la répartition des sièges. Leurs voix restent comptabilisées dans les suffrages exprimés (pour le calcul du seuil et du quotient).</li>
+      </ul>
+      <h3>3. Quotient électoral</h3>
+      <ul>
+        <li>Quotient = <strong>suffrages exprimés ÷ sièges restants</strong> (après déduction de la prime).</li>
+        <li>Chaque liste admise reçoit la <strong>partie entière</strong> de <code>voix ÷ quotient</code>.</li>
+      </ul>
+      <h3>4. Plus forte moyenne (sièges restants)</h3>
+      <ul>
+        <li>Les sièges non pourvus au quotient sont attribués <strong>un par un</strong> : à chaque tour, on calcule pour chaque liste admise sa <strong>moyenne</strong> = <code>voix ÷ (sièges proportionnels déjà obtenus + 1)</code>.</li>
+        <li><strong>Point clé</strong> : la liste ayant reçu la prime majoritaire participe à cette répartition <strong>en repartant de zéro siège proportionnel</strong> — la prime n'est pas comptabilisée dans le calcul de sa moyenne.</li>
+        <li>Le siège va à la plus forte moyenne ; on recommence jusqu'à épuisement des sièges.</li>
+        <li><strong>Égalité de moyenne</strong> pour le dernier siège : il revient à la liste ayant obtenu le <strong>plus grand nombre de suffrages</strong> ; en cas d'égalité de suffrages, au <strong>plus âgé</strong> des candidats susceptibles d'être proclamés élus.</li>
+      </ul>
+      <h3>Limites</h3>
+      <ul>
+        <li>Paris, Lyon et Marseille suivent un régime distinct (élection par secteur, prime de 25&nbsp;%) non traité ici.</li>
+        <li>La répartition des sièges <strong>communautaires</strong> (fléchage, art. L273-6 et suivants) n'est pas traitée.</li>
+        <li>Le nombre de sièges doit correspondre au barème légal de l'art. L2121-2 CGCT : l'application le sugère à partir de la population mais ne le impose pas.</li>
+        <li>Les arbitrages fondés sur l'âge des candidats (égalités parfaites) sont signalés mais nécessitent une intervention humaine.</li>
+      </ul>
+      <p style="margin-top:0.75rem; font-size:0.82rem;">⚠ Cet outil est une aide au calcul. Seul le décompte officiel effectué par les services de l'État (préfecture) fait foi. Vérifiez toujours le résultat avec la calculette officielle diffusée par votre préfecture.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Outil de calcul conforme à l'article L262 du Code électoral — Les données saisies restent dans votre navigateur (aucun envoi vers un serveur).<br>
+  Application statique déployable sur GitHub Pages — aucun serveur, aucune base de données.
+</footer>
+
+<script>
+"use strict";
+
+/* ══════════════════════════════════════════════
+   BARÈME LÉGAL — Article L2121-2 du CGCT
+   ══════════════════════════════════════════════ */
+const BAREME = [
+  { max: 99,      sieges: 7,  label: "Moins de 100 habitants" },
+  { max: 499,     sieges: 11, label: "100 à 499 habitants" },
+  { max: 1499,    sieges: 15, label: "500 à 1 499 habitants" },
+  { max: 2499,    sieges: 19, label: "1 500 à 2 499 habitants" },
+  { max: 3499,    sieges: 23, label: "2 500 à 3 499 habitants" },
+  { max: 4999,    sieges: 27, label: "3 500 à 4 999 habitants" },
+  { max: 9999,    sieges: 29, label: "5 000 à 9 999 habitants" },
+  { max: 19999,   sieges: 33, label: "10 000 à 19 999 habitants" },
+  { max: 29999,   sieges: 35, label: "20 000 à 29 999 habitants" },
+  { max: 39999,   sieges: 39, label: "30 000 à 39 999 habitants" },
+  { max: 49999,   sieges: 43, label: "40 000 à 49 999 habitants" },
+  { max: 59999,   sieges: 45, label: "50 000 à 59 999 habitants" },
+  { max: 79999,   sieges: 49, label: "60 000 à 79 999 habitants" },
+  { max: 99999,   sieges: 53, label: "80 000 à 99 999 habitants" },
+  { max: 149999,  sieges: 55, label: "100 000 à 149 999 habitants" },
+  { max: 199999,  sieges: 59, label: "150 000 à 199 999 habitants" },
+  { max: 249999,  sieges: 61, label: "200 000 à 249 999 habitants" },
+  { max: 299999,  sieges: 65, label: "250 000 à 299 999 habitants" },
+  { max: Infinity, sieges: 69, label: "300 000 habitants et plus" }
+];
+
+function suggererSieges() {
+  const pop = parseInt(document.getElementById("population").value, 10);
+  const hint = document.getElementById("bareme-hint");
+  if (isNaN(pop) || pop <= 0) {
+    hint.textContent = "Permet de suggérer le nombre de sièges (art. L2121-2 CGCT)";
+    return;
+  }
+  const tranche = BAREME.find(b => pop <= b.max);
+  if (tranche) {
+    document.getElementById("sieges").value = tranche.sieges;
+    hint.innerHTML = `→ <strong>${tranche.sieges} sièges</strong> (${tranche.label}, art. L2121-2 CGCT)`;
+  }
+}
+
+/* ══════════════════════════════════════════════
+   GESTION DYNAMIQUE DES LISTES
+   ══════════════════════════════════════════════ */
+let listeCounter = 0;
+
+function ajouterListe(nom = "", voix = "") {
+  listeCounter++;
+  const container = document.getElementById("listes-container");
+  const row = document.createElement("div");
+  row.className = "liste-row";
+  row.id = "liste-row-" + listeCounter;
+  row.innerHTML = `
+    <div class="form-group">
+      <label>Nom de la liste</label>
+      <input type="text" class="liste-nom" placeholder="ex. Liste A" value="${escapeHtml(nom)}">
+    </div>
+    <div class="form-group">
+      <label>Voix obtenues</label>
+      <input type="number" class="liste-voix" min="0" placeholder="ex. 276" value="${voix}">
+    </div>
+    <button class="btn btn-danger no-print" onclick="supprimerListe(${listeCounter})" title="Supprimer cette liste">✕</button>
+  `;
+  container.appendChild(row);
+}
+
+function supprimerListe(id) {
+  const row = document.getElementById("liste-row-" + id);
+  if (row) row.remove();
+  // Empêcher de supprimer toutes les listes
+  if (document.querySelectorAll(".liste-row").length === 0) {
+    ajouterListe();
+  }
+}
+
+function lireListes() {
+  const rows = document.querySelectorAll(".liste-row");
+  const listes = [];
+  rows.forEach((row, i) => {
+    const nom = row.querySelector(".liste-nom").value.trim() || ("Liste " + (i + 1));
+    const voix = parseInt(row.querySelector(".liste-voix").value, 10);
+    listes.push({ nom, voix: isNaN(voix) ? 0 : voix });
+  });
+  return listes;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+/* ══════════════════════════════════════════════
+   MOTEUR DE CALCUL — Article L262 Code électoral
+   ══════════════════════════════════════════════ */
+
+function calculerPrime(nbSieges) {
+  // Art. L262 : moitié des sièges, arrondi sup. si > 4 sièges,
+  // arrondi inf. si < 4 sièges, 2 si exactement 4.
+  if (nbSieges > 4) return Math.ceil(nbSieges / 2);
+  if (nbSieges < 4) return Math.floor(nbSieges / 2);
+  return 2;
+}
+
+function calculerRepartition(sieges, tour, listes) {
+  const resultat = {
+    parametres: { sieges, tour, listes: listes.map(l => ({ nom: l.nom, voix: l.voix })) },
+    suffragesExprimes: 0,
+    alertes: [],
+    etapes: [],
+    listes: [],
+    toursMoyenne: [],
+    controle: { ok: false, total: 0, attendu: sieges },
+    blocage: false
+  };
+
+  const exprimés = listes.reduce((s, l) => s + l.voix, 0);
+  resultat.suffragesExprimes = exprimés;
+
+  if (exprimés === 0) {
+    resultat.alertes.push({ type: "error", texte: "Le total des suffrages exprimés est zéro. Saisissez les voix de chaque liste." });
+    resultat.blocage = true;
+    return resultat;
+  }
+
+  resultat.etapes.push({
+    titre: "Suffrages exprimés",
+    detail: `Total des voix de toutes les listes : <code>${listes.map(l => l.voix).join(" + ")}</code> = <strong>${exprimés}</strong> suffrages exprimés.`
+  });
+
+  /* ── Étape 1 : Prime majoritaire ── */
+  const maxVoix = Math.max(...listes.map(l => l.voix));
+  const tete = listes.filter(l => l.voix === maxVoix);
+  let primeGagnant = null;
+  let prime = 0;
+
+  if (tour === 1) {
+    if (maxVoix > exprimés / 2) {
+      primeGagnant = tete[0];
+    } else {
+      resultat.alertes.push({
+        type: "warning",
+        texte: `Aucune liste n'a obtenu la majorité absolue des suffrages exprimés (>${Math.floor(exprimés/2)+1} voix requises, maximum obtenu : ${maxVoix}). Conformément à l'art. L262, il doit être procédé à un <strong>second tour</strong>. Sélectionnez « 2nd tour » après le second scrutin.`
+      });
+      resultat.blocage = true;
+      return resultat;
+    }
+  } else {
+    if (tete.length > 1) {
+      resultat.alertes.push({
+        type: "error",
+        texte: `Égalité de suffrages en tête (${maxVoix} voix) entre : ${tete.map(l => escapeHtml(l.nom)).join(", ")}. Selon l'art. L262, la prime revient à la liste dont les candidats ont la <strong>moyenne d'âge la plus élevée</strong>. Arbitrage manuel requis : l'application ne peut pas trancher.`
+      });
+      resultat.blocage = true;
+      return resultat;
+    }
+    primeGagnant = tete[0];
+  }
+
+  prime = calculerPrime(sieges);
+  const siegesRestants = sieges - prime;
+
+  resultat.etapes.push({
+    titre: "Prime majoritaire",
+    detail: `La liste <strong>${escapeHtml(primeGagnant.nom)}</strong> arrive en tête avec <strong>${maxVoix} voix</strong> (${(maxVoix/exprimés*100).toFixed(2)}&nbsp;% des exprimés). ` +
+            (tour === 1 ? "Majorité absolue au 1er tour" : "Majorité relative au 2nd tour") +
+            ` → prime de <strong>${prime} sièges</strong> (moitié de ${sieges}, ` +
+            (sieges > 4 ? "arrondie à l'entier supérieur" : sieges < 4 ? "arrondie à l'entier inférieur" : "exactement 2") +
+            `). Il reste <strong>${siegesRestants} sièges</strong> à répartir à la proportionnelle.`
+  });
+
+  /* ── Étape 2 : Seuil de 5 % ── */
+  const seuil = exprimés * 0.05;
+  const admises = listes.filter(l => l.voix >= seuil);
+  const eliminees = listes.filter(l => l.voix < seuil);
+
+  resultat.etapes.push({
+    titre: "Seuil de 5 % des suffrages exprimés",
+    detail: `Seuil = 5&nbsp;% × ${exprimés} = <strong>${seuil.toFixed(1)} voix</strong>. ` +
+            (eliminees.length > 0
+              ? `Listes non admises : ${eliminees.map(l => `${escapeHtml(l.nom)} (${l.voix} voix)`).join(", ")}. Leurs voix restent comptées dans les suffrages exprimés.`
+              : "Toutes les listes sont admises à la répartition.")
+  });
+
+  /* ── Étape 3 : Quotient électoral ── */
+  const quotient = exprimés / siegesRestants;
+
+  const attribution = admises.map(l => ({
+    nom: l.nom,
+    voix: l.voix,
+    admis: true,
+    prime: l === primeGagnant ? prime : 0,
+    siegesQuotient: Math.floor(l.voix / quotient),
+    siegesMoyenne: 0
+  }));
+
+  // Ajouter les listes éliminées pour l'affichage
+  eliminees.forEach(l => {
+    attribution.push({
+      nom: l.nom, voix: l.voix, admis: false,
+      prime: 0, siegesQuotient: 0, siegesMoyenne: 0
+    });
+  });
+
+  const detailQuotient = attribution
+    .filter(a => a.admis)
+    .map(a => `${escapeHtml(a.nom)} : ${a.voix} ÷ ${quotient.toFixed(4)} = ${(a.voix/quotient).toFixed(4)} → <strong>${a.siegesQuotient}</strong> siège${a.siegesQuotient > 1 ? "s" : ""}`)
+    .join("<br>");
+
+  let distribuesQuotient = attribution.reduce((s, a) => s + a.siegesQuotient, 0);
+  let resteAFourvoir = siegesRestants - distribuesQuotient;
+
+  resultat.etapes.push({
+    titre: "Quotient électoral",
+    detail: `Quotient = ${exprimés} exprimés ÷ ${siegesRestants} sièges restants = <strong>${quotient.toFixed(4)}</strong>.<br>` +
+            `Attribution par partie entière :<br>${detailQuotient}<br>` +
+            `Total distribué : <strong>${distribuesQuotient}</strong> sièges. Reste à pourvoir : <strong>${resteAFourvoir}</strong>.`
+  });
+
+  /* ── Étape 4 : Plus forte moyenne ── */
+  if (resteAFourvoir > 0) {
+    const toursDetail = [];
+    let seatNum = 0;
+
+    while (resteAFourvoir > 0) {
+      seatNum++;
+      const admisesAttr = attribution.filter(a => a.admis);
+      const moyennes = admisesAttr.map(a => ({
+        ref: a,
+        // Point clé : on ne compte QUE les sièges de la phase proportionnelle
+        // (quotient + moyenne), JAMAIS la prime majoritaire.
+        moyenne: a.voix / (a.siegesQuotient + a.siegesMoyenne + 1)
+      }));
+
+      const maxMoy = Math.max(...moyennes.map(m => m.moyenne));
+      const exAequo = moyennes.filter(m => Math.abs(m.moyenne - maxMoy) < 1e-12);
+
+      let gagnant;
+      if (exAequo.length > 1) {
+        // Départage : plus grand nombre de suffrages
+        const maxV = Math.max(...exAequo.map(m => m.ref.voix));
+        const exAequoVoix = exAequo.filter(m => m.ref.voix === maxV);
+        if (exAequoVoix.length > 1) {
+          resultat.alertes.push({
+            type: "error",
+            texte: `Égalité parfaite de moyenne ET de suffrages pour le siège n°${seatNum} de la phase proportionnelle entre : ${exAequoVoix.map(m => escapeHtml(m.ref.nom)).join(", ")}. Selon l'art. L262, le siège revient au <strong>plus âgé</strong> des candidats susceptibles d'être proclamés élus. Arbitrage manuel requis.`
+          });
+        }
+        gagnant = exAequoVoix[0];
+        toursDetail.push({
+          seat: seatNum,
+          moyennes: moyennes.map(m => ({ nom: m.ref.nom, moyenne: m.moyenne })),
+          gagnant: gagnant.ref.nom,
+          egalite: true
+        });
+      } else {
+        gagnant = exAequo[0];
+        toursDetail.push({
+          seat: seatNum,
+          moyennes: moyennes.map(m => ({ nom: m.ref.nom, moyenne: m.moyenne })),
+          gagnant: gagnant.ref.nom,
+          egalite: false
+        });
+      }
+
+      gagnant.ref.siegesMoyenne++;
+      resteAFourvoir--;
+    }
+
+    resultat.toursMoyenne = toursDetail;
+
+    const lignesDetail = toursDetail.map(t => {
+      const moyStr = t.moyennes
+        .map(m => `${escapeHtml(m.nom)} : ${m.moyenne.toFixed(4)}`)
+        .join(" — ");
+      return `Siège ${t.seat} : ${moyStr} → <strong>${escapeHtml(t.gagnant)}</strong>${t.egalite ? " (égalité de moyenne, départage aux suffrages)" : ""}`;
+    }).join("<br>");
+
+    resultat.etapes.push({
+      titre: "Répartition à la plus forte moyenne",
+      detail: `<strong>${toursDetail.length}</strong> siège${toursDetail.length > 1 ? "s" : ""} restant${toursDetail.length > 1 ? "s" : ""} attribué${toursDetail.length > 1 ? "s" : ""} un par un. ` +
+              `Moyenne = voix ÷ (sièges proportionnels déjà obtenus + 1). <em>La prime majoritaire n'est pas comptabilisée dans ce calcul.</em><br><br>` +
+              lignesDetail
+    });
+  } else {
+    resultat.etapes.push({
+      titre: "Répartition à la plus forte moyenne",
+      detail: "Aucun siège restant après l'attribution au quotient électoral. Cette étape n'est pas nécessaire."
+    });
+  }
+
+  /* ── Résultats finaux ── */
+  attribution.forEach(a => {
+    const total = a.prime + a.siegesQuotient + a.siegesMoyenne;
+    resultat.listes.push({
+      nom: a.nom,
+      voix: a.voix,
+      pourcentage: exprimés > 0 ? (a.voix / exprimés * 100) : 0,
+      admis: a.admis,
+      prime: a.prime,
+      siegesQuotient: a.siegesQuotient,
+      siegesMoyenne: a.siegesMoyenne,
+      siegesProportionnels: a.siegesQuotient + a.siegesMoyenne,
+      totalSieges: total
+    });
+  });
+
+  // Trier par total de sièges décroissant, puis voix décroissantes
+  resultat.listes.sort((a, b) => b.totalSieges - a.totalSieges || b.voix - a.voix);
+
+  const totalAttribue = resultat.listes.reduce((s, l) => s + l.totalSieges, 0);
+  resultat.controle = { ok: totalAttribue === sieges, total: totalAttribue, attendu: sieges };
+
+  if (!resultat.controle.ok) {
+    resultat.alertes.push({
+      type: "error",
+      texte: `Contrôle de cohérence échoué : ${totalAttribue} sièges attribués pour ${sieges} sièges à pourvoir. Vérifiez les données saisies.`
+    });
+  }
+
+  return resultat;
+}
+
+/* ══════════════════════════════════════════════
+   AFFICHAGE DES RÉSULTATS
+   ══════════════════════════════════════════════ */
+
+let dernierResultat = null;
+
+function calculer() {
+  const sieges = parseInt(document.getElementById("sieges").value, 10);
+  const tour = parseInt(document.querySelector('input[name="tour"]:checked').value, 10);
+  const listes = lireListes();
+
+  // Validations
+  if (isNaN(sieges) || sieges < 1) {
+    alert("Veuillez saisir un nombre de sièges à pourvoir valide (≥ 1).");
+    return;
+  }
+  if (listes.length === 0) {
+    alert("Veuillez saisir au moins une liste.");
+    return;
+  }
+  if (listes.every(l => l.voix === 0)) {
+    alert("Veuillez saisir les voix obtenues par chaque liste.");
+    return;
+  }
+
+  dernierResultat = calculerRepartition(sieges, tour, listes);
+  afficherResultats(dernierResultat);
+
+  document.getElementById("results-section").classList.add("visible");
+  document.getElementById("results-section").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function afficherResultats(res) {
+  /* Alertes */
+  const alertesDiv = document.getElementById("alertes-container");
+  alertesDiv.innerHTML = "";
+  res.alertes.forEach(a => {
+    const div = document.createElement("div");
+    div.className = "alert alert-" + a.type;
+    div.innerHTML = (a.type === "error" ? "⛔ " : a.type === "warning" ? "⚠ " : "ℹ ") + a.texte;
+    alertesDiv.appendChild(div);
+  });
+
+  /* Participation (si données fournies) */
+  const partDiv = document.getElementById("participation-container");
+  partDiv.innerHTML = "";
+  const inscrits = parseInt(document.getElementById("inscrits").value, 10);
+  const votants = parseInt(document.getElementById("votants").value, 10);
+  if (!isNaN(inscrits) && !isNaN(votants) && inscrits > 0) {
+    const taux = (votants / inscrits * 100).toFixed(2);
+    const BlancsNuls = votants - res.suffragesExprimes;
+    partDiv.innerHTML = `<div class="alert alert-info">📊 Participation : <strong>${taux}&nbsp;%</strong> (${votants} votants / ${inscrits} inscrits) — Suffrages exprimés : <strong>${res.suffragesExprimes}</strong> — Blancs et nuls : <strong>${blancsNuls}</strong></div>`;
+  }
+
+  /* Tableau des résultats */
+  const tbody = document.getElementById("resultats-body");
+  tbody.innerHTML = "";
+
+  if (res.blocage) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-light); padding:1.5rem;">Calcul interrompu — voir le message ci-dessus.</td></tr>`;
+    document.getElementById("controle-container").innerHTML = "";
+    document.getElementById("etapes-container").innerHTML = "";
+    return;
+  }
+
+  res.listes.forEach(l => {
+    const tr = document.createElement("tr");
+    if (!l.admis) tr.className = "eliminated";
+    tr.innerHTML = `
+      <td><strong>${escapeHtml(l.nom)}</strong>${l.prime > 0 ? ' <span class="badge badge-prime">Prime</span>' : ""}${!l.admis ? ' <span class="badge badge-elimine">< 5 %</span>' : ""}</td>
+      <td class="number">${l.voix}</td>
+      <td class="number">${l.pourcentage.toFixed(2)}&nbsp;%</td>
+      <td>${l.admis ? "Oui" : "Non"}</td>
+      <td class="number">${l.prime > 0 ? l.prime : "—"}</td>
+      <td class="number">${l.admis ? l.siegesProportionnels : "—"}</td>
+      <td class="number"><strong>${l.totalSieges}</strong></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Ligne total
+  const trTotal = document.createElement("tr");
+  trTotal.className = "total-row";
+  const totalVoix = res.listes.reduce((s, l) => s + l.voix, 0);
+  trTotal.innerHTML = `
+    <td>Total</td>
+    <td class="number">${totalVoix}</td>
+    <td class="number">100&nbsp;%</td>
+    <td></td>
+    <td class="number">${res.listes.reduce((s, l) => s + l.prime, 0)}</td>
+    <td class="number">${res.listes.reduce((s, l) => s + l.siegesProportionnels, 0)}</td>
+    <td class="number">${res.controle.total}</td>
+  `;
+  tbody.appendChild(trTotal);
+
+  /* Contrôle de cohérence */
+  const ctrlDiv = document.getElementById("controle-container");
+  if (res.controle.ok) {
+    ctrlDiv.innerHTML = `<div class="alert alert-success">✓ <strong>Contrôle de cohérence validé</strong> : ${res.controle.total} sièges attribués = ${res.controle.attendu} sièges à pourvoir.</div>`;
+  } else {
+    ctrlDiv.innerHTML = `<div class="alert alert-error">⛔ <strong>Contrôle échoué</strong> : ${res.controle.total} sièges attribués pour ${res.controle.attendu} attendus.</div>`;
+  }
+
+  /* Étapes détaillées */
+  const etapesDiv = document.getElementById("etapes-container");
+  etapesDiv.innerHTML = "";
+  res.etapes.forEach((e, i) => {
+    const details = document.createElement("details");
+    details.open = i === 0;
+    details.innerHTML = `
+      <summary>${escapeHtml(e.titre)}</summary>
+      <div class="details-body">${e.detail}</div>
+    `;
+    etapesDiv.appendChild(details);
+  });
+}
+
+/* ══════════════════════════════════════════════
+   EXPORT STRUCTURÉ
+   ══════════════════════════════════════════════ */
+
+function construireExportJSON() {
+  if (!dernierResultat) return null;
+  const res = dernierResultat;
+  const inscrits = parseInt(document.getElementById("inscrits").value, 10);
+  const votants = parseInt(document.getElementById("votants").value, 10);
+
+  return {
+    type: "repartition_sieges_municipales",
+    version: "1.0",
+    date_calcul: new Date().toISOString(),
+    reference_legale: {
+      article: "L262",
+      code: "Code électoral",
+      url: "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006353609/",
+      version: "En vigueur depuis le 15 mars 2026 (loi n° 2025-444 du 21 mai 2025)"
+    },
+    parametres: {
+      sieges_a_pourvoir: res.parametres.sieges,
+      tour: res.parametres.tour,
+      population: parseInt(document.getElementById("population").value, 10) || null,
+      inscrits: isNaN(inscrits) ? null : inscrits,
+      votants: isNaN(votants) ? null : votants,
+      suffrages_exprimes: res.suffragesExprimes
+    },
+    resultats: res.listes.map(l => ({
+      liste: l.nom,
+      voix: l.voix,
+      pourcentage_exprimes: Math.round(l.pourcentage * 100) / 100,
+      admis_repartition: l.admis,
+      sieges_prime_majoritaire: l.prime,
+      sieges_quotient_electoral: l.siegesQuotient,
+      sieges_plus_forte_moyenne: l.siegesMoyenne,
+      sieges_proportionnelle_total: l.siegesProportionnels,
+      sieges_total: l.totalSieges
+    })),
+    detail_plus_forte_moyenne: res.toursMoyenne.map(t => ({
+      siege_numero: t.seat,
+      moyennes: t.moyennes.map(m => ({ liste: m.nom, moyenne: Math.round(m.moyenne * 10000) / 10000 })),
+      attribue_a: t.gagnant,
+      egalite_departage: t.egalite
+    })),
+    alertes: res.alertes.map(a => ({ type: a.type, message: a.texte.replace(/<[^>]+>/g, "") })),
+    controle_coherence: {
+      sieges_attribues: res.controle.total,
+      sieges_attendus: res.controle.attendu,
+      valide: res.controle.ok
+    }
+  };
+}
+
+function telecharger(fichier, contenu, typeMime) {
+  const blob = new Blob([contenu], { type: typeMime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fichier;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function horodatage() {
+  const d = new Date();
+  return d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0") + "_" +
+    String(d.getHours()).padStart(2, "0") + "h" +
+    String(d.getMinutes()).padStart(2, "0");
+}
+
+function exporterJSON() {
+  const data = construireExportJSON();
+  if (!data) { alert("Veuillez d'abord effectuer un calcul."); return; }
+  telecharger(
+    `repartition-sieges_${horodatage()}.json`,
+    JSON.stringify(data, null, 2),
+    "application/json"
+  );
+}
+
+function exporterCSV() {
+  if (!dernierResultat || dernierResultat.blocage) { alert("Veuillez d'abord effectuer un calcul valide."); return; }
+  const res = dernierResultat;
+
+  const lignes = [];
+  lignes.push("\"Répartition des sièges — Élections municipales\"");
+  lignes.push(`\"Date du calcul\";\"${new Date().toLocaleString("fr-FR")}\"`);
+  lignes.push(`\"Référence\";\"Article L262 du Code électoral\"`);
+  lignes.push("");
+  lignes.push(`\"Sièges à pourvoir\";${res.parametres.sieges}`);
+  lignes.push(`\"Tour de scrutin\";${res.parametres.tour === 1 ? "1er tour" : "2nd tour"}`);
+  lignes.push(`\"Suffrages exprimés\";${res.suffragesExprimes}`);
+  lignes.push("");
+  lignes.push("\"Liste\";\"Voix\";\"% exprimés\";\"Admise (≥5%)\";\"Sièges prime\";\"Sièges quotient\";\"Sièges plus forte moyenne\";\"Sièges proportionnelle\";\"Total sièges\"");
+
+  res.listes.forEach(l => {
+    lignes.push(
+      `"${l.nom.replace(/"/g, '""')}";` +
+      `${l.voix};` +
+      `${l.pourcentage.toFixed(2).replace(".", ",")} %;` +
+      `${l.admis ? "Oui" : "Non"};` +
+      `${l.prime};` +
+      `${l.siegesQuotient};` +
+      `${l.siegesMoyenne};` +
+      `${l.siegesProportionnels};` +
+      `${l.totalSieges}`
+    );
+  });
+
+  lignes.push("");
+  lignes.push(`"TOTAL";${res.listes.reduce((s,l)=>s+l.voix,0)};"100 %";"";${res.listes.reduce((s,l)=>s+l.prime,0)};${res.listes.reduce((s,l)=>s+l.siegesQuotient,0)};${res.listes.reduce((s,l)=>s+l.siegesMoyenne,0)};${res.listes.reduce((s,l)=>s+l.siegesProportionnels,0)};${res.controle.total}`);
+  lignes.push("");
+  lignes.push(`"Contrôle de cohérence";"${res.controle.ok ? "OK" : "ÉCHEC"}";${res.controle.total} sièges attribués / ${res.controle.attendu} attendus`);
+
+  // BOM UTF-8 pour Excel
+  telecharger(
+    `repartition-sieges_${horodatage()}.csv`,
+    "\uFEFF" + lignes.join("\r\n"),
+    "text/csv;charset=utf-8"
+  );
+}
+
+function copierJSON() {
+  const data = construireExportJSON();
+  if (!data) { alert("Veuillez d'abord effectuer un calcul."); return; }
+  const texte = JSON.stringify(data, null, 2);
+  navigator.clipboard.writeText(texte).then(() => {
+    const fb = document.getElementById("copy-feedback");
+    fb.style.display = "block";
+    setTimeout(() => { fb.style.display = "none"; }, 3000);
+  }).catch(() => {
+    // Fallback pour les navigateurs sans clipboard API
+    const ta = document.createElement("textarea");
+    ta.value = texte;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    const fb = document.getElementById("copy-feedback");
+    fb.style.display = "block";
+    setTimeout(() => { fb.style.display = "none"; }, 3000);
+  });
+}
+
+/* ══════════════════════════════════════════════
+   INITIALISATION
+   ══════════════════════════════════════════════ */
+
+// Pré-remplir avec l'exemple du tableur Excel de référence
+ajouterListe("Liste 1 — yyyyy", 120);
+ajouterListe("Liste 2 — xxxx", 276);
+ajouterListe("Liste 3", 9);
+document.getElementById("inscrits").value = 644;
+document.getElementById("votants").value = 412;
+
+</script>
+
+</body>
+</html>
