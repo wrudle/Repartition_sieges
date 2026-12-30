@@ -351,19 +351,25 @@
     </div>
   </section>
 
-  <!-- ══════════ DONNÉES COMPLÉMENTAIRES ══════════ -->
+  <!-- ══════════ DONNÉES DU SCRUTIN ══════════ -->
   <section class="card">
-    <h2><span class="step-number">3</span> Données complémentaires <span style="font-weight:400; font-size:0.8rem; color:var(--text-light)">(optionnel, pour le taux de participation)</span></h2>
+    <h2><span class="step-number">3</span> Données du scrutin <span style="font-weight:400; font-size:0.8rem; color:var(--text-light)">(optionnel)</span></h2>
     <div class="form-grid">
       <div class="form-group">
         <label for="inscrits">Inscrits</label>
-        <input type="number" id="inscrits" min="0" placeholder="ex. 644">
+        <input type="number" id="inscrits" min="0" placeholder="ex. 644" oninput="majSyntheseScrutin()">
       </div>
       <div class="form-group">
         <label for="votants">Votants</label>
-        <input type="number" id="votants" min="0" placeholder="ex. 412">
+        <input type="number" id="votants" min="0" placeholder="ex. 412" oninput="majSyntheseScrutin()">
+      </div>
+      <div class="form-group">
+        <label for="exprimes">Suffrages exprimés</label>
+        <input type="number" id="exprimes" min="0" placeholder="ex. 405" oninput="majSyntheseScrutin()">
+        <span class="hint">Doit être égal à la somme des voix des listes (contrôle automatique)</span>
       </div>
     </div>
+    <div id="synthese-scrutin" style="margin-top:0.75rem;"></div>
   </section>
 
   <button class="btn btn-primary btn-calculate no-print" onclick="calculer()">Calculer la répartition des sièges</button>
@@ -554,7 +560,7 @@ function ajouterListe(nom = "", voix = "") {
     </div>
     <div class="form-group">
       <label>Voix obtenues</label>
-      <input type="number" class="liste-voix" min="0" placeholder="ex. 276" value="${voix}">
+      <input type="number" class="liste-voix" min="0" placeholder="ex. 276" value="${voix}" oninput="majSyntheseScrutin()">
     </div>
     <button class="btn btn-danger no-print" onclick="supprimerListe(${listeCounter})" title="Supprimer cette liste">✕</button>
   `;
@@ -568,6 +574,7 @@ function supprimerListe(id) {
   if (document.querySelectorAll(".liste-row").length === 0) {
     ajouterListe();
   }
+  majSyntheseScrutin();
 }
 
 function lireListes() {
@@ -585,6 +592,47 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, c => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
+}
+
+/* ══════════════════════════════════════════════
+   SYNTHÈSE DU SCRUTIN (mise à jour en temps réel)
+   Suffrages exprimés, bulletins blancs et nuls, participation
+   ══════════════════════════════════════════════ */
+
+function majSyntheseScrutin() {
+  const div = document.getElementById("synthese-scrutin");
+  if (!div) return;
+  const inscrits = parseInt(document.getElementById("inscrits").value, 10);
+  const votants = parseInt(document.getElementById("votants").value, 10);
+  const exprimerSaisis = parseInt(document.getElementById("exprimes").value, 10);
+  const sommeVoix = lireListes().reduce((s, l) => s + l.voix, 0);
+
+  const morceaux = [];
+  let classe = "alert-info";
+
+  // Suffrages exprimés de référence : saisie manuelle si fournie, sinon somme des voix des listes
+  const exprimerRef = isNaN(exprimerSaisis) ? sommeVoix : exprimerSaisis;
+
+  if (!isNaN(exprimerSaisis) && sommeVoix > 0 && exprimerSaisis !== sommeVoix) {
+    classe = "alert-warning";
+    morceaux.push(`⚠ Suffrages exprimés saisis (<strong>${exprimerSaisis}</strong>) ≠ somme des voix des listes (<strong>${sommeVoix}</strong>) : vérifiez votre saisie.`);
+  }
+
+  if (!isNaN(votants) && exprimerRef > 0) {
+    const blancsNuls = votants - exprimerRef;
+    if (blancsNuls < 0) {
+      classe = "alert-warning";
+      morceaux.push(`⚠ Votants (${votants}) inférieurs aux suffrages exprimés (${exprimerRef}) : saisie incohérente.`);
+    } else {
+      morceaux.push(`Bulletins blancs et nuls : <strong>${blancsNuls}</strong> (${votants} votants − ${exprimerRef} exprimés)`);
+    }
+  }
+
+  if (!isNaN(inscrits) && !isNaN(votants) && inscrits > 0) {
+    morceaux.push(`Participation : <strong>${(votants / inscrits * 100).toFixed(2)}&nbsp;%</strong>`);
+  }
+
+  div.innerHTML = morceaux.length ? `<div class="alert ${classe}">📊 ${morceaux.join(" — ")}</div>` : "";
 }
 
 /* ══════════════════════════════════════════════
@@ -843,11 +891,16 @@ function calculer() {
     return;
   }
 
-  dernierResultat = calculerRepartition(sieges, tour, listes);
-  afficherResultats(dernierResultat);
+  try {
+    dernierResultat = calculerRepartition(sieges, tour, listes);
+    afficherResultats(dernierResultat);
 
-  document.getElementById("results-section").classList.add("visible");
-  document.getElementById("results-section").scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("results-section").classList.add("visible");
+    document.getElementById("results-section").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    console.error(e);
+    alert("Une erreur est survenue pendant le calcul : " + e.message);
+  }
 }
 
 function afficherResultats(res) {
@@ -861,16 +914,35 @@ function afficherResultats(res) {
     alertesDiv.appendChild(div);
   });
 
-  /* Participation (si données fournies) */
+  /* Synthèse du scrutin : suffrages exprimés, bulletins blancs et nuls, participation */
   const partDiv = document.getElementById("participation-container");
   partDiv.innerHTML = "";
   const inscrits = parseInt(document.getElementById("inscrits").value, 10);
   const votants = parseInt(document.getElementById("votants").value, 10);
+  const exprimerSaisis = parseInt(document.getElementById("exprimes").value, 10);
+  const sommeVoix = res.suffragesExprimes;
+
+  if (!isNaN(exprimerSaisis) && exprimerSaisis !== sommeVoix) {
+    const div = document.createElement("div");
+    div.className = "alert alert-warning";
+    div.innerHTML = `⚠ <strong>Contrôle des suffrages exprimés</strong> : vous avez saisi ${exprimerSaisis} exprimés, mais la somme des voix des listes est de ${sommeVoix}. Les calculs utilisent la somme des voix des listes (définition légale des suffrages exprimés). Vérifiez votre saisie.`;
+    partDiv.appendChild(div);
+  }
+
+  const synthese = [];
+  synthese.push(`Suffrages exprimés : <strong>${sommeVoix}</strong>`);
+  if (!isNaN(votants)) {
+    const blancsNuls = votants - sommeVoix;
+    synthese.push(`Bulletins blancs et nuls : <strong>${blancsNuls}</strong> (${votants} votants − ${sommeVoix} exprimés)`);
+  }
   if (!isNaN(inscrits) && !isNaN(votants) && inscrits > 0) {
     const taux = (votants / inscrits * 100).toFixed(2);
-    const BlancsNuls = votants - res.suffragesExprimes;
-    partDiv.innerHTML = `<div class="alert alert-info">📊 Participation : <strong>${taux}&nbsp;%</strong> (${votants} votants / ${inscrits} inscrits) — Suffrages exprimés : <strong>${res.suffragesExprimes}</strong> — Blancs et nuls : <strong>${blancsNuls}</strong></div>`;
+    synthese.push(`Participation : <strong>${taux}&nbsp;%</strong> (${votants} votants / ${inscrits} inscrits)`);
   }
+  const divSynthese = document.createElement("div");
+  divSynthese.className = "alert alert-info";
+  divSynthese.innerHTML = "📊 " + synthese.join(" — ");
+  partDiv.appendChild(divSynthese);
 
   /* Tableau des résultats */
   const tbody = document.getElementById("resultats-body");
@@ -944,6 +1016,7 @@ function construireExportJSON() {
   const res = dernierResultat;
   const inscrits = parseInt(document.getElementById("inscrits").value, 10);
   const votants = parseInt(document.getElementById("votants").value, 10);
+  const exprimerSaisis = parseInt(document.getElementById("exprimes").value, 10);
 
   return {
     type: "repartition_sieges_municipales",
@@ -961,7 +1034,10 @@ function construireExportJSON() {
       population: parseInt(document.getElementById("population").value, 10) || null,
       inscrits: isNaN(inscrits) ? null : inscrits,
       votants: isNaN(votants) ? null : votants,
-      suffrages_exprimes: res.suffragesExprimes
+      suffrages_exprimes: res.suffragesExprimes,
+      suffrages_exprimes_saisis: isNaN(exprimerSaisis) ? null : exprimerSaisis,
+      bulletins_blancs_et_nuls: isNaN(votants) ? null : votants - res.suffragesExprimes,
+      taux_participation_pct: (!isNaN(inscrits) && !isNaN(votants) && inscrits > 0) ? Math.round(votants / inscrits * 10000) / 100 : null
     },
     resultats: res.listes.map(l => ({
       liste: l.nom,
@@ -1029,9 +1105,15 @@ function exporterCSV() {
   lignes.push(`\"Date du calcul\";\"${new Date().toLocaleString("fr-FR")}\"`);
   lignes.push(`\"Référence\";\"Article L262 du Code électoral\"`);
   lignes.push("");
-  lignes.push(`\"Sièges à pourvoir\";${res.parametres.sieges}`);
-  lignes.push(`\"Tour de scrutin\";${res.parametres.tour === 1 ? "1er tour" : "2nd tour"}`);
-  lignes.push(`\"Suffrages exprimés\";${res.suffragesExprimes}`);
+  lignes.push(`"Sièges à pourvoir";${res.parametres.sieges}`);
+  lignes.push(`"Tour de scrutin";${res.parametres.tour === 1 ? "1er tour" : "2nd tour"}`);
+  const inscritsCSV = parseInt(document.getElementById("inscrits").value, 10);
+  const votantsCSV = parseInt(document.getElementById("votants").value, 10);
+  if (!isNaN(inscritsCSV)) lignes.push(`"Inscrits";${inscritsCSV}`);
+  if (!isNaN(votantsCSV)) lignes.push(`"Votants";${votantsCSV}`);
+  lignes.push(`"Suffrages exprimés";${res.suffragesExprimes}`);
+  if (!isNaN(votantsCSV)) lignes.push(`"Bulletins blancs et nuls";${votantsCSV - res.suffragesExprimes}`);
+  if (!isNaN(inscritsCSV) && !isNaN(votantsCSV) && inscritsCSV > 0) lignes.push(`"Taux de participation";${(votantsCSV / inscritsCSV * 100).toFixed(2).replace(".", ",")} %`);
   lignes.push("");
   lignes.push("\"Liste\";\"Voix\";\"% exprimés\";\"Admise (≥5%)\";\"Sièges prime\";\"Sièges quotient\";\"Sièges plus forte moyenne\";\"Sièges proportionnelle\";\"Total sièges\"");
 
@@ -1094,6 +1176,8 @@ ajouterListe("Liste 2 — xxxx", 276);
 ajouterListe("Liste 3", 9);
 document.getElementById("inscrits").value = 644;
 document.getElementById("votants").value = 412;
+document.getElementById("exprimes").value = 405;
+majSyntheseScrutin();
 
 </script>
 
